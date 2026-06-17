@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello Kitty Greeting</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+            background: #ffb6c1;
+            position: relative;
+        }
+
+        /* Фон подстраивается под экран */
+        #greeting-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: url('https://abrakadabra.fun/uploads/posts/2022-02/1644191444_23-abrakadabra-fun-p-oboi-na-pk-s-khellou-kitti-estetichnie-30.jpg') center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Пиксельный эффект наложения */
+        #greeting-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 182, 193, 0.4);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Падающие сердечки */
+        .heart-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .falling-heart {
+            position: absolute;
+            top: -50px;
+            font-size: 30px;
+            animation: fall linear infinite;
+            opacity: 0.8;
+            filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.3));
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0.3;
+            }
+        }
+
+        /* Левая часть с текстом */
+        .left-content {
+            width: 50%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 50px;
+            z-index: 10;
+            position: relative;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(2px);
+        }
+
+        /* Пиксельная рамка */
+        .pixel-border {
+            border: 4px solid #ff69b4;
+            box-shadow: 
+                4px 4px 0 #ff1493,
+                8px 8px 0 rgba(255, 20, 147, 0.5);
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            image-rendering: pixelated;
+        }
+
+        .greeting-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 28px;
+            color: #ff1493;
+            margin-bottom: 25px;
+            text-shadow: 3px 3px 0 #ffb6c1;
+            line-height: 1.5;
+            image-rendering: pixelated;
+        }
+
+        .greeting-text {
+            font-family: 'VT323', monospace;
+            font-size: 26px;
+            color: #c71585;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 rgba(255, 182, 193, 0.5);
+        }
+
+        .greeting-fields {
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(255, 182, 193, 0.3);
+            border: 3px solid #ff69b4;
+            box-shadow: 3px 3px 0 #ff1493;
+        }
+
+        .field {
+            margin: 12px 0;
+            font-family: 'VT323', monospace;
+            font-size: 24px;
+            color: #ff1493;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .field-label {
+            font-weight: bold;
+            text-shadow: 2px 2px 0 rgba(255, 182, 193, 0.8);
+        }
+
+        .field-line {
+            flex: 1;
+            border-bottom: 3px dotted #ff69b4;
+            min-height: 28px;
+        }
+
+        .decorative-hearts {
+            font-size: 24px;
+            margin: 20px 0;
+            text-align: center;
+            letter-spacing: 10px;
+        }
+
+        /* Правая часть с кнопками */
+        .right-content {
+            width: 50%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 50px;
+            z-index: 10;
+            position: relative;
+            gap: 40px;
+        }
+
+        /* Пиксельные кнопки */
+        .pixel-button {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 16px;
+            padding: 25px 40px;
+            background: linear-gradient(180deg, #ffb6c1 0%, #ff69b4 100%);
+            border: 4px solid #ff1493;
+            box-shadow: 
+                4px 4px 0 #c71585,
+                8px 8px 0 rgba(199, 21, 133, 0.5);
+            color: #fff;
+            text-shadow: 2px 2px 0 #ff1493;
+            cursor: pointer;
+            transition: all 0.1s;
+            image-rendering: pixelated;
+            min-width: 350px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .pixel-button:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 
+                2px 2px 0 #c71585,
+                4px 4px 0 rgba(199, 21, 133, 0.5);
+            background: linear-gradient(180deg, #ffc0cb 0%, #ff85c0 100%);
+        }
+
+        .pixel-button:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0 #c71585;
+        }
+
+        .pixel-button.playing {
+            background: linear-gradient(180deg, #90ee90 0%, #32cd32 100%);
+            border-color: #228b22;
+            animation: buttonPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% { 
+                box-shadow: 
+                    4px 4px 0 #228b22,
+                    8px 8px 0 rgba(34, 139, 34, 0.5);
+            }
+            50% { 
+                box-shadow: 
+                    4px 4px 0 #228b22,
+                    8px 8px 15px rgba(50, 205, 50, 0.8);
+            }
+        }
+
+        /* Пиксельные декорации */
+        .pixel-decoration {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.6;
+            animation: float 3s ease-in-out infinite;
+            z-index: 5;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Адаптивность для мобильных */
+        @media (max-width: 768px) {
+            #greeting-screen {
+                flex-direction: column;
+            }
+            .left-content,
+            .right-content {
+                width: 100%;
+                height: 50%;
+            }
+            .greeting-title {
+                font-size: 18px;
+            }
+            .greeting-text {
+                font-size: 22px;
+            }
+            .pixel-button {
+                font-size: 12px;
+                padding: 20px 30px;
+                min-width: 250px;
+            }
+        }
+
+        /* Scanline эффект для пиксельности */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.1) 50%,
+                rgba(0,0,0,0.1)
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновая музыка -->
+    <audio id="bg-music" loop>
+        <source src="AJJ_AJJ_AJJ_-_baterflyajj_78018160.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="scanlines"></div>
+
+    <div id="greeting-screen">
+        <!-- Падающие сердечки -->
+        <div class="heart-container" id="hearts"></div>
+
+        <!-- Пиксельные декорации -->
+        <div class="pixel-decoration" style="top: 10%; left: 5%;">💖</div>
+        <div class="pixel-decoration" style="top: 20%; right: 8%; animation-delay: 0.5s;">💕</div>
+        <div class="pixel-decoration" style="bottom: 25%; left: 3%; animation-delay: 1s;">💗</div>
+        <div class="pixel-decoration" style="bottom: 15%; right: 5%; animation-delay: 1.5s;">💝</div>
+
+        <!-- Левая часть с текстом -->
+        <div class="left-content">
+            <div class="pixel-border">
+                <h1 class="greeting-title">HELLO KITTY<br>GREETING!</h1>
+                
+                <div class="greeting-fields">
+                    <div class="field">
+                        <span class="field-label">Кому:</span>
+                        <span class="field-line">Дорогому человеку</span>
+                    </div>
+                    <div class="field">
+                        <span class="field-label">От кого:</span>
+                        <span class="field-line">С любовью</span>
+                    </div>
+                </div>
+
+                <p class="greeting-text">
+                    Пусть каждый день будет наполнен радостью, улыбками и волшебными моментами! 
+                    Желаю счастья, здоровья и исполнения всех желаний!
+                </p>
+
+                <div class="decorative-hearts">
+                    💖 💕 💗  💖
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая часть с кнопками -->
+        <div class="right-content">
+            <button class="pixel-button" onclick="acceptGreeting()">
+                💖 ПРИНЯТЬ<br>ПОЗДРАВЛЕНИЕ 💖
+            </button>
+            
+            <button class="pixel-button" id="music-btn" onclick="toggleMusic()">
+                🎵 ВКЛЮЧИТЬ<br>МУЗЫКУ 🎵
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Управление музыкой
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        let isMusicPlaying = false;
+
+        // Устанавливаем тихую громкость (25%)
+        bgMusic.volume = 0.25;
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicBtn.innerHTML = '🎵 ВКЛЮЧИТЬ<br>МУЗЫКУ 🎵';
+                musicBtn.classList.remove('playing');
+            } else {
+                bgMusic.play();
+                musicBtn.innerHTML = '🎶 ВЫКЛЮЧИТЬ<br>МУЗЫКУ 🎶';
+                musicBtn.classList.add('playing');
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        function acceptGreeting() {
+            // Эффект при принятии поздравления
+            alert('💖 Поздравление принято! Спасибо! 💖\n\nПусть сбудутся все мечты! ✨');
+            
+            // Создаем взрыв сердечек
+            createHeartExplosion();
+            
+            // Автоматически включаем музыку если еще не играет
+            if (!isMusicPlaying) {
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    musicBtn.innerHTML = '🎶 ВЫКЛЮЧИТЬ<br>МУЗЫКУ 🎶';
+                    musicBtn.classList.add('playing');
+                }).catch(error => {
+                    console.log('Автовоспроизведение заблокировано');
+                });
+            }
+        }
+
+        function createHeartExplosion() {
+            const heartsContainer = document.getElementById('hearts');
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.classList.add('falling-heart');
+                    
+                    const heartEmojis = ['💖', '💕', '💗', '💝', '💘', '💓', '💞'];
+                    const emoji = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                    
+                    heart.textContent = emoji;
+                    heart.style.left = `${Math.random() * 100}%`;
+                    heart.style.fontSize = `${Math.random() * 30 + 30}px`;
+                    heart.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                    heart.style.opacity = '1';
+                    
+                    heartsContainer.appendChild(heart);
+                    
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 5000);
+                }, i * 30);
+            }
+        }
+
+        // Генерация падающих сердечек
+        function startHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            const heartEmojis = ['💖', '💕', '💗', '💝', '💘', '💓', '💞'];
+            
+            function createHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('falling-heart');
+                
+                const left = Math.random() * 100;
+                const duration = Math.random() * 4 + 4;
+                const delay = Math.random() * 2;
+                const size = Math.random() * 20 + 25;
+                const emoji = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                
+                heart.textContent = emoji;
+                heart.style.left = `${left}%`;
+                heart.style.fontSize = `${size}px`;
+                heart.style.animationDuration = `${duration}s`;
+                heart.style.animationDelay = `${delay}s`;
+                
+                heartsContainer.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, (duration + delay) * 1000);
+            }
+
+            // Создаем сердечки постоянно
+            setInterval(createHeart, 300);
+            
+            // Начальный взрыв сердечек
+            for (let i = 0; i < 30; i++) {
+                setTimeout(createHeart, i * 50);
+            }
+        }
+
+        // Запуск при загрузке
+        window.addEventListener('load', startHearts);
+    </script>
+</body>
+</html>
